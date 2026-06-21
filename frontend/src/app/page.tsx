@@ -1,65 +1,73 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Layout } from "@/components/Layout";
+import { SearchBar } from "@/components/SearchBar";
+import { createSearch, getHealth, type HealthResponse } from "@/lib/api";
+
+const EXAMPLES = ["OpenClaw", "Peter Steinberger", "AI video tools"];
+
+export default function HomePage() {
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    getHealth().then(setHealth).catch(() => setHealth(null));
+  }, []);
+
+  async function handleSubmit(value: string) {
+    setLoading(true);
+    setError(null);
+    try {
+      const { jobId } = await createSearch(value);
+      router.push(`/search/${jobId}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Search failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (health && !health.ok) {
+    return (
+      <Layout>
+        <div className="mx-auto max-w-xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <h1 className="text-xl font-semibold">Setup required</h1>
+          <ul className="mt-4 space-y-2 text-[var(--muted)]">
+            {!health.engineAvailable && <li>Engine submodule missing or invalid.</li>}
+            {!health.llmConfigured && <li>Set LAST30DAYS_LLM_API_KEY or OPENAI_API_KEY.</li>}
+          </ul>
+        </div>
+      </Layout>
+    );
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <Layout>
+      <div className="flex min-h-[70vh] flex-col items-center justify-center">
+        <h1 className="mb-8 text-3xl font-semibold tracking-tight">Last 30 Days</h1>
+        <SearchBar value={query} onChange={setQuery} onSubmit={handleSubmit} disabled={loading} />
+        {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          {EXAMPLES.map((example) => (
+            <button
+              key={example}
+              type="button"
+              className="rounded-full border border-[var(--border)] px-3 py-1 text-sm text-[var(--muted)] hover:text-[var(--foreground)]"
+              onClick={() => {
+                setQuery(example);
+                handleSubmit(example);
+              }}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              {example}
+            </button>
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+    </Layout>
   );
 }
