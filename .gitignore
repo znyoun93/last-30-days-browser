@@ -1,9 +1,9 @@
 data/
-node_modules/
-.next/
-__pycache__/
+frontend/node_modules/
+frontend/.next/
+backend/.venv/
+backend/__pycache__/
+backend/.pytest_cache/
 *.pyc
 .env
-.venv/
-dist/
-build/
+data/config.env
