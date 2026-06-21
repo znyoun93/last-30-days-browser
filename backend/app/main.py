@@ -5,7 +5,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.db import init_db
+from app.routes.brief import router as brief_router
 from app.routes.health import router as health_router
+from app.routes.search import router as search_router
 
 
 @asynccontextmanager
@@ -26,6 +28,8 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(health_router)
+    app.include_router(search_router)
+    app.include_router(brief_router)
     return app
 
 
