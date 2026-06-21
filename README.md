@@ -21,3 +21,12 @@ cd frontend && npm install
 make dev
 
 Open http://localhost:3000
+
+## Manual E2E
+
+1. Export `OPENAI_API_KEY` or `LAST30DAYS_LLM_API_KEY`
+2. Run `make dev`
+3. Search `OpenClaw`
+4. Confirm progress sources update on `/search/{id}`
+5. Confirm brief renders on `/brief/{id}`
+6. Export HTML and open in browser
